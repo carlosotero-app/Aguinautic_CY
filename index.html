@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banco CY — Test</title>
+  <link rel="stylesheet" href="styles.css" />
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#060915">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CY Aguinautic">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+
+</head>
+<body>
+  
+<header class="brand">
+  <img src="logo.png" class="logo"/>
+  <div class="contact">
+    <div class="cta"><a href="https://aguinautic.com/formacion-nautica-deportiva/" target="_blank" rel="noopener">HAZ TU FORMACION Y PRACTICAS NAUTICAS CON NOSOTROS</a></div>
+    <div>+34 616 73 70 18</div>
+    <div>aguinautica@live.com</div>
+  </div>
+</header>
+
+<div class="installbar" id="installbar" hidden>
+  <button class="installbtn" id="installBtn">Instalar app</button>
+  <span class="installhint" id="installHint">Android: pulsa “Instalar”. iPhone: Safari → Compartir → “Añadir a pantalla de inicio”.</span>
+</div>
+
+
+<header class="top">
+    <div class="title">Banco CY — Test</div>
+    <div class="sub">Corrección final · Repaso de erradas · Offline</div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" id="setup">
+      <h2>Configurar test</h2>
+
+      <div class="grid2">
+        <div>
+          <label>Módulo</label>
+          <select id="module">
+            <option value="ALL">Todos</option>
+            <option value="M1 Teoría navegación">M1 Teoría navegación</option>
+            <option value="M2 Cálculo navegación">M2 Cálculo navegación</option>
+            <option value="M3 Meteorología">M3 Meteorología</option>
+            <option value="M4 Inglés">M4 Inglés</option>
+          </select>
+        </div>
+        <div>
+          <label>Nº de preguntas</label>
+          <input id="nq" type="number" min="5" max="40" value="40" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <button class="btn" id="start">Empezar</button>
+        <button class="btn ghost" id="startWrong">Repetir fallos</button>
+      </div>
+
+      <p class="note" id="bankInfo"></p>
+      <p class="note">Consejo: tras corregir, usa “Repetir fallos” para machacar solo las erradas.</p>
+    </section>
+
+    <section class="card hidden" id="quiz">
+      <div class="row">
+        <div class="pill" id="progress"></div>
+        <div class="pill" id="modLabel"></div>
+      </div>
+
+      <h2 id="qText"></h2>
+      <div class="opts" id="opts"></div>
+
+      <div class="row">
+        <button class="btn ghost" id="prev">Atrás</button>
+        <button class="btn" id="next">Siguiente</button>
+      </div>
+
+      <div class="row">
+        <button class="btn danger" id="finish">Corregir (final)</button>
+        <button class="btn ghost" id="reset">Salir</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="results">
+      <h2>Resultados</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Aciertos</div><div class="v" id="k_ok">0</div></div>
+        <div class="kpi"><div class="k">Errores</div><div class="v" id="k_bad">0</div></div>
+        <div class="kpi"><div class="k">% Acierto</div><div class="v" id="k_pct">0%</div></div>
+      </div>
+
+      <h3>Repaso de erradas</h3>
+      <div id="review"></div>
+
+      <div class="row">
+        <button class="btn" id="again">Nuevo test</button>
+        <button class="btn ghost" id="againWrong">Repetir fallos</button>
+        <button class="btn ghost" id="clearWrong">Borrar lista de fallos</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Se guarda en el móvil: fallos (localStorage).</footer>
+  <script src="banco.js"></script>
+  <script src="app.js"></script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js"));
+  }
+
+  let deferredPrompt = null;
+  const bar = document.getElementById("installbar");
+  const btn = document.getElementById("installBtn");
+  const hint = document.getElementById("installHint");
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (bar) bar.hidden = false;
+  });
+
+  if (btn) {
+    btn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (bar) bar.hidden = true;
+    });
+  }
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (isIOS && !isInStandalone && bar) {
+    bar.hidden = false;
+    if (btn) btn.style.display = "none";
+    if (hint) hint.textContent = "iPhone: Safari → Compartir → “Añadir a pantalla de inicio” para instalar.";
+  }
+</script>
+
+</body>
+</html>
